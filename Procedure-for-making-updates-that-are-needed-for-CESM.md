@@ -1,0 +1,37 @@
+## One-time setup
+
+git clone https://github.com/CESM-Development/cism /path/to/local/clone/of/cism
+cd /path/to/local/clone/of/cism
+git remote add piscees https://github.com/ACME-Climate/cism-piscees
+
+## Do the following when you want to make changes to the glimmer-cism external in a CESM checkout:
+
+* mv glimmer-cism glimmer-cism.tagged
+
+* ln -s /path/to/local/clone/of/cism glimmer-cism
+
+* Create a branch in glimmer-cism for your work
+
+* Run CESM tests (may also want to run LIVV, depending on the nature of the changes)
+
+Assuming all tests pass:
+
+* Make a tag in the git repo (tagging this branch)
+
+* Push both this branch and the tag to the CESM-Development github repo: git push origin BRANCHNAME --tags
+
+* mv glimmer-cism glimmer-cism.git
+
+* Update glc's SVN_EXTERNAL_DIRECTORIES to point to the tag you just made
+
+* svn update
+
+* diff -r glimmer-cism glimmer-cism.git    – shouldn't show any substantive diffs (the point is to confirm that the tag you're now pointing to is truly identical to what you did the testing on)
+
+* Make a glc tag
+
+Then back in glimmer-cism.git:
+
+* git push piscees BRANCHNAME billsacks/BRANCHNAME
+
+* Issue a pull request for your branch at https://github.com/ACME-Climate/cism-piscees
