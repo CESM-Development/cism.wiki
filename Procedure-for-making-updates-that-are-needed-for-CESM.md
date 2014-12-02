@@ -1,12 +1,12 @@
 ## One-time setup
 
-git clone https://github.com/CESM-Development/cism /path/to/local/clone/of/cism
+git clone git@github.com:CESM-Development/cism.git /path/to/local/clone/of/cism
 
 cd /path/to/local/clone/of/cism
 
 git remote rename origin cesm
 
-git remote add piscees https://github.com/ACME-Climate/cism-piscees
+git remote add piscees git@github.com:ACME-Climate/cism-piscees.git
 
 ## Do the following when you want to make changes to the glimmer-cism external in a CESM checkout:
 
