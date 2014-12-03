@@ -19,8 +19,9 @@ git remote add piscees git@github.com:ACME-Climate/cism-piscees.git
 Assuming all tests pass:
 
 * Make a tag in the git repo (tagging this branch)
-* Push both this branch and the tag to the CESM-Development github repo: git push cesm BRANCHNAME --tags
+* Push the branch to the CESM-Development github repo: git push cesm BRANCHNAME
     * If you are simply testing the head of the 'develop' branch, then BRANCHNAME will be 'develop'
+* Push the tag to the CESM-Development github repo: git push cesm TAGNAME
 * mv glimmer-cism glimmer-cism.git
 * Update glc's SVN_EXTERNAL_DIRECTORIES to point to the tag you just made
 * svn update
