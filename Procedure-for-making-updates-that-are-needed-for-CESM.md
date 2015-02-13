@@ -30,5 +30,5 @@ Assuming all tests pass:
 
 Then back in glimmer-cism.git (skip this if you are simply testing the head of the 'develop' branch):
 
-* git push piscees BRANCHNAME billsacks/BRANCHNAME
+* git push piscees BRANCHNAME:billsacks/BRANCHNAME
 * Issue a pull request for your branch at https://github.com/ACME-Climate/cism-piscees
