@@ -6,7 +6,11 @@ cd /path/to/local/clone/of/cism
 
 git remote rename origin cesm
 
+(Obtain access permissions to the ACME-Climate piscees repository)
+
 git remote add piscees git@github.com:ACME-Climate/cism-piscees.git
+
+git fetch piscees
 
 ## Do the following when you want to make changes to the glimmer-cism external in a CESM checkout:
 
