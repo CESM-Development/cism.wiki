@@ -6,7 +6,7 @@ cd /path/to/local/clone/of/cism
 
 git remote rename origin cesm
 
-(Obtain access permissions to the ACME-Climate piscees repository)
+Obtain access permissions to the ACME-Climate piscees repository, by contacting Andy Salinger (agsalin AT sandia.gov).
 
 git remote add piscees git@github.com:ACME-Climate/cism-piscees.git
 
