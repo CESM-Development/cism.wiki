@@ -17,6 +17,7 @@ git fetch piscees
 * mv glimmer-cism glimmer-cism.tagged
 * ln -s /path/to/local/clone/of/cism glimmer-cism
 * Create a branch in glimmer-cism for your work
+    * To branch off of a tag, use: git checkout -b BRANCHNAME TAGNAME
     * Skip this step if you are simply testing the head of the 'develop' branch
 * Run CESM tests (may also want to run LIVV, depending on the nature of the changes)
 
