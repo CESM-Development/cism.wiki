@@ -19,6 +19,7 @@ git fetch piscees
 * Create a branch in glimmer-cism for your work
     * To branch off of a tag, use: git checkout -b BRANCHNAME TAGNAME
     * Skip this step if you are simply testing the head of the 'develop' branch
+* Do work on your branch
 * Run CESM tests (may also want to run LIVV, depending on the nature of the changes)
 
 Assuming all tests pass:
