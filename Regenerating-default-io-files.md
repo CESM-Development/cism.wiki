@@ -4,7 +4,7 @@
 
 * Run the following commands from within your case directory:
 
-        ./cesm_setup
+        ./case_setup
         cd Buildconf/cismIOconf
         export PYTHON=`which python`
         ./cism.buildIO.csh
