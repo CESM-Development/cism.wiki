@@ -45,5 +45,6 @@ If you're testing an existing, probably-good branch (as opposed to doing iterati
 
 * Push the branch and a tag to the CESM-Development github repo
 * Update glc's SVN_EXTERNAL_DIRECTORIES and the externals property to point to the tag you just made
+* Run 'svn update' to pull down the new tag into the glimmer-cism directory
 * Run CESM tests
 * Make a glc tag
