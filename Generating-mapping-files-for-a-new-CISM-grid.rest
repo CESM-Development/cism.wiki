@@ -146,8 +146,8 @@ grid.
                 2  of           21  tests failed. See above for details.
      -----
 
-   In addition, you *may* see additional errors like that, particularly if you
-   have a higher-resolution CISM grid: The tolerances in check_maps are set such
-   that errors can be expected when checking mappings between regional grids and
-   relatively coarse-resolution global grids.
+   In addition, you *may* see additional errors like that for other CLM grids,
+   particularly if you have a higher-resolution CISM grid: The tolerances in
+   check_maps are set such that errors can be expected when checking mappings
+   between regional grids and relatively coarse-resolution global grids.
 
