@@ -103,3 +103,51 @@ grid.
    .. code:: bash
 
       bsub < cism.regridbatch.sh
+
+   You can ignore errors in the .err file that look like this::
+
+     ATTENTION: 0031-408  8 tasks allocated by Resource Manager, continuing...
+     ATTENTION: 0031-408  8 tasks allocated by Resource Manager, continuing...
+     Abort(0) on node 0 (rank 0 in comm -2080374782): application called MPI_Abort(comm=0x84000002, 0) - process 0
+     ERROR: 0031-300  Forcing all remote tasks to exit due to exit code 1 in task 0
+     forrtl: error (78): process killed (SIGTERM)
+     Image              PC                Routine            Line        Source
+     libpthread.so.0    0000003F7240F4B5  Unknown               Unknown  Unknown
+     libpoe.so          00002B1CF8267AE2  Unknown               Unknown  Unknown
+     libpthread.so.0    0000003F724079D1  Unknown               Unknown  Unknown
+     libc.so.6          0000003F718E88FD  Unknown               Unknown  Unknown
+
+#. Look through output in the .out file telling you about the results of running
+   check_maps on all of your new mapping files.
+
+   Ideally, you'll see a lot of output that looks like this::
+
+     1: map_gland4km_TO_fv0.9x1.25_aave.161222.nc
+      All           21  tests passed!
+     -----
+     2: map_fv0.9x1.25_TO_gland4km_aave.161222.nc
+      All           21  tests passed!
+     -----
+     3: map_fv0.9x1.25_TO_gland4km_blin.161222.nc
+      All           14  tests passed!
+     -----
+
+   However, you should expect to see errors when checking the very
+   coarse-resolution fv10x15 grid, like this::
+
+     1: map_gland4km_TO_fv10x15_aave.161222.nc
+      ERROR: the test did not successfully map any values
+      from the source grid to the destination grid
+                0  of            0  tests failed. See above for details.
+     -----
+     2: map_fv10x15_TO_gland4km_aave.161222.nc
+      FAILED: L1 error =   9.028874246726999E-003  in test            1
+      FAILED: L1 error =   2.228991274441720E-002  in test            3
+                2  of           21  tests failed. See above for details.
+     -----
+
+   In addition, you *may* see additional errors like that, particularly if you
+   have a higher-resolution CISM grid: The tolerances in check_maps are set such
+   that errors can be expected when checking mappings between regional grids and
+   relatively coarse-resolution global grids.
+
