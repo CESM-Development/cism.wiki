@@ -1,1 +1,105 @@
-Template for new page
+============================================================
+ Procedure for generating mapping files for a new CISM grid
+============================================================
+
+The following instructions assume you are working on yellowstone. Furthermore,
+they assume that you have already created a SCRIP grid file for your new CISM
+grid.
+
+#. Build the check_maps tool
+
+   This isn't entirely necessary, but allows the maps you generate to be checked
+   by this tool. This can be built with:
+
+   .. code:: bash
+
+     cd cime/tools/mapping/check_maps/src
+     module load esmf
+     module load esmf-6.3.0r-ncdfio-uni-O
+     gmake
+
+#. Modify the following script that will create the necessary mapping
+   files. Make sure to fill in the correct values for -fglc and -nglc where it
+   says 'FIXME':
+
+   .. code:: bash
+
+     #!/bin/bash
+     #
+     #
+     # Batch script to submit to create suite of ESMF mapping files
+     #
+     # Set up for yellowstone
+     #
+     # yellowstone-specific batch commands:
+     #BSUB -P P93300601        # project number
+     #BSUB -n 8               # number of processors
+     #BSUB -R "span[ptile=16]"
+     #BSUB -W 24:00            # wall-clock limit
+     #BSUB -q caldera          # queue
+     #BSUB -o regrid.%J.out    # ouput filename
+     #BSUB -e regrid.%J.err    # error filename
+     #BSUB -J gen_cesm_maps    # job name
+     #BSUB -N                  # send email upon job completion
+
+     #----------------------------------------------------------------------
+
+     #----------------------------------------------------------------------
+     # Set user-defined parameters here
+     #----------------------------------------------------------------------
+
+     # CISM grid
+     # FIXME: Fill this in with the path to your SCRIP grid file and the name of your grid
+     glc_grid=" -fglc /PATH/TO/SCRIPgrid.nc -nglc gland4km "
+
+     # CLM grids
+     clm_f09=" -flnd $CESMDATAROOT/inputdata/lnd/clm2/mappingdata/grids/0.9x1.25_c110307.nc -nlnd fv0.9x1.25 "
+     clm_f19=" -flnd $CESMDATAROOT/inputdata/lnd/clm2/mappingdata/grids/1.9x2.5_c110308.nc -nlnd fv1.9x2.5 "
+     clm_T31=" -flnd $CESMDATAROOT/mapping/grids/T31_040122.nc -nlnd T31 "
+     clm_hcru=" -flnd $CESMDATAROOT/inputdata/lnd/clm2/mappingdata/grids/SCRIPgrid_360x720_nomask_c120830.nc -nlnd 360x720 "
+     clm_4x5=" -flnd $CESMDATAROOT/inputdata/lnd/clm2/mappingdata/grids/SCRIPgrid_4x5_nomask_c110308.nc -nlnd fv4x5 "
+     clm_10x15=" -flnd $CESMDATAROOT/inputdata/lnd/clm2/mappingdata/grids/SCRIPgrid_10x15_nomask_c110308.nc -nlnd fv10x15 "
+
+     # This grid is identical to $CESMDATAROOT/inputdata/lnd/clm2/mappingdata/grids/SCRIPgrid_ne120np4_nomask_c101123.nc
+     clm_ne120=" -flnd /glade/p/cesmdata/cseg/mapping/grids/ne120np4_pentagons_100310.nc -nlnd ne120np4 "
+
+     # This grid is identical to $CESMDATAROOT/inputdata/lnd/clm2/mappingdata/grids/SCRIPgrid_ne30np4_nomask_c101123.nc
+     clm_ne30=" -flnd /glade/p/cesmdata/cseg/mapping/grids/ne30np4_091226_pentagons.nc -nlnd ne30np4 "
+
+     # This grid is identical to $CESMDATAROOT/inputdata/lnd/clm2/mappingdata/grids/SCRIPgrid_ne16np4_nomask_c110512.nc
+     clm_ne16=" -flnd /glade/p/cesmdata/cseg/mapping/grids/ne16np4_110512_pentagons.nc -nlnd ne16np4 "
+
+     ### Not bothering with this one: seems to not be used any more
+     ### clm_f02=" -flnd /glade/p/cesmdata/cseg/mapping/grids/fv0.23x0.31_071004.nc -nlnd fv0.23x0.31 "
+
+     #----------------------------------------------------------------------
+     # Done setting user-defined parameters
+     #----------------------------------------------------------------------
+
+     #----------------------------------------------------------------------
+     # Stuff done in a machine-specific way
+     #----------------------------------------------------------------------
+
+     # Determine number of processors we're running on
+     host_array=($LSB_HOSTS)
+     REGRID_PROC=${#host_array[@]}
+
+     #----------------------------------------------------------------------
+     # Begin general script
+     #----------------------------------------------------------------------
+
+     for lnd_grid in "$clm_f09" "$clm_f19" "$clm_T31" "$clm_hcru" "$clm_4x5" "$clm_10x15" "$clm_ne120" "$clm_ne30" "$clm_ne16"; do
+	 cmdargs="$glc_grid $lnd_grid --batch"
+	 echo "=============================================================================="
+	 echo "About to execute gen_cesm_maps with: $cmdargs"
+	 env REGRID_PROC=$REGRID_PROC ./gen_cesm_maps.sh $cmdargs
+     done
+
+#. Name the script cism.regridbatch.sh, and put it in
+   cime/tools/mapping/gen_mapping_files
+
+#. Run:
+
+   .. code:: bash
+
+      bsub < cism.regridbatch.sh
