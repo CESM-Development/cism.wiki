@@ -1,3 +1,19 @@
+===============
+ Prerequisites
+===============
+
+The following instructions assume:
+
+#. You have a SCRIP grid file for your new grid
+
+#. You have the NetCDF operators (nco) in your path. On yellowstone, you can
+   accomplish this with ``module load nco``
+
+#. You are using the bash shell (otherwise some instructions will need to be
+   modified slightly)
+
+#. You are working on yellowstone
+
 ===============================
  Massaging the SCRIP grid file
 ===============================
@@ -26,10 +42,6 @@ that we're making with grid_rank = 2. {376,701} is the grid dimensionality, as
 ============================================
 Generating mapping files for a new CISM grid
 ============================================
-
-The following instructions assume you are working on yellowstone. Furthermore,
-they assume that you have already created a SCRIP grid file for your new CISM
-grid.
 
 #. Build the check_maps tool
 
@@ -233,8 +245,8 @@ that old input file as well as for your new CISM grid.
      #----------------------------------------------------------------------
 
      # FIXME: Replace the following lines with paths to SCRIP grid files and names of your grids
-     filesrc="/glade/p/cesmdata/cseg/inputdata/glc/cism/griddata/SCRIPgrid_gland_4km_c150511.nc"
-     filedst="/glade/p/cesmdata/cseg/inputdata/glc/cism/griddata/SCRIPgrid_greenland_4km_epsg3413_c161219.nc"
+     filesrc="/glade/p/cesmdata/cseg/inputdata/glc/cism/griddata/SCRIPgrid_gland_4km_c161223.nc"
+     filedst="/glade/p/cesmdata/cseg/inputdata/glc/cism/griddata/SCRIPgrid_greenland_4km_epsg3413_c161223.nc"
      namesrc='gland4kmOld'
      namedst='gland4kmNew'
 
