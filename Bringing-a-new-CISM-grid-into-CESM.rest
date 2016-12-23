@@ -1,6 +1,6 @@
-============================================================
- Procedure for generating mapping files for a new CISM grid
-============================================================
+============================================
+Generating mapping files for a new CISM grid
+============================================
 
 The following instructions assume you are working on yellowstone. Furthermore,
 they assume that you have already created a SCRIP grid file for your new CISM
@@ -150,4 +150,125 @@ grid.
    particularly if you have a higher-resolution CISM grid: The tolerances in
    check_maps are set such that errors can be expected when checking mappings
    between regional grids and relatively coarse-resolution global grids.
+
+
+=========================================================
+For Greenland grids: Submerging land outside of Greenland
+=========================================================
+
+For Greenland grids, we typically need to submerge land outside of the island of
+Greenland. If we don't do this (allowing for Ellesmere Island, Iceland, etc. to
+appear as land), we'll run into at least two problems:
+
+#. CISM will try to dictate the land cover in those regions. Even if CLM's
+   surface dataset says there is glacier there, they will be overwritten with
+   bare land if CISM doesn't have any ice there.
+
+#. We can potentially get an ice sheet growing there if CLM dictates glacial
+   inception.
+
+Determining which grid cells are part of Greenland and which are outside
+Greenland is tricky. The easiest thing to do is to take an existing mask, which
+we have generated for some other grid, and regrid that to your new
+grid. Ideally, the existing mask will be at a resolution as close as possible to
+that of your new grid.
+
+In order to regrid this mask from one CISM grid to another, follow this
+process. This assumes that you have some "old" CISM input file with the
+"landcover" field on it, and that you have a SCRIP grid file corresponding to
+that old input file as well as for your new CISM grid.
+
+#. Make a mapping file from the old grid to the new one: Modify the following
+   script (see the FIXME note for what to change):
+
+   .. code:: bash
+
+     #!/bin/bash
+     #
+     #
+     # Batch script to submit to create ESMF mapping file
+     #
+     # Set up for yellowstone
+     #
+     # yellowstone-specific batch commands:
+     #BSUB -P P93300601        # project number
+     #BSUB -n 8                # number of processors
+     #BSUB -R "span[ptile=16]"
+     #BSUB -W 1:00             # wall-clock limit
+     #BSUB -q caldera          # queue
+     #BSUB -o regrid.%J.out    # ouput filename
+     #BSUB -e regrid.%J.err    # error filename
+     #BSUB -J create_ESMF_map  # job name
+     #BSUB -N                  # send email upon job completion
+
+     #----------------------------------------------------------------------
+
+     #----------------------------------------------------------------------
+     # Set user-defined parameters here
+     #----------------------------------------------------------------------
+
+     # FIXME: Replace the following lines with paths to SCRIP grid files and names of your grids
+     filesrc="/glade/p/cesmdata/cseg/inputdata/glc/cism/griddata/SCRIPgrid_gland_4km_c150511.nc"
+     filedst="/glade/p/cesmdata/cseg/inputdata/glc/cism/griddata/SCRIPgrid_greenland_4km_epsg3413_c161219.nc"
+     namesrc='gland4kmOld'
+     namedst='gland4kmNew'
+
+     typesrc='regional'
+     typedst='regional'
+     maptype='aave'
+
+     #----------------------------------------------------------------------
+     # Done setting user-defined parameters
+     #----------------------------------------------------------------------
+
+     #----------------------------------------------------------------------
+     # Stuff done in a machine-specific way
+     #----------------------------------------------------------------------
+
+     # Determine number of processors we're running on
+     host_array=($LSB_HOSTS)
+     REGRID_PROC=${#host_array[@]}
+
+     #----------------------------------------------------------------------
+     # Begin general script
+     #----------------------------------------------------------------------
+
+     cmdargs="--filesrc $filesrc --filedst $filedst --namesrc $namesrc --namedst $namedst --typesrc $typesrc --typedst $typedst --maptype $maptype --batch"
+     env REGRID_PROC=$REGRID_PROC ./create_ESMF_map.sh $cmdargs
+
+   Put this script in
+   ``cime/tools/mapping/gen_mapping_files/gen_ESMF_mapping_file/``, named
+   ``regrid_cism_old_to_new.sh``, then submit it with:
+
+   .. code:: bash
+
+      bsub < regrid_cism_old_to_new.sh
+
+
+#. Extract the landcover field from your old CISM input file
+
+   The landcover field is stored with a degenerate time dimension, but we need
+   to remove that degenerate dimension. Run something like this, replacing the
+   file path with the actual path to the CISM input file you'll be using
+
+   .. code:: bash
+
+      cd cime/tools/mapping/map_field
+      module load nco
+      ncks -v landcover /glade/p/cesmdata/cseg/inputdata/glc/cism/Greenland/glissade/init/greenland_4km_2015_06_03.mcb_trunk_c161025.nc landcover_old_with_time.nc
+      ncwa -a time landcover_old_with_time.nc landcover_old.nc
+
+#. Regrid the landcover field from your old CISM input file
+
+   First, build the map_field tool (in ``cime/tools/mapping/map_field``), by
+   following the directions there.
+
+   Then, from ``cime/tools/mapping/map_field``, run something like the
+   following, though replacing paths with the correct paths to your files. Note
+   that, for this to work, you may need to source the env_mach_specific file
+   that you sourced when building the map_field tool.
+
+   .. code:: bash
+
+      ./map_field -m "/glade/p/work/sacks/cime/tools/mapping/gen_mapping_files/gen_ESMF_mapping_file/map_gland4kmOld_TO_gland4kmNew_aave.161223.nc" -if landcover_old.nc -iv landcover -of landcover_new.nc -ov landcover
 
