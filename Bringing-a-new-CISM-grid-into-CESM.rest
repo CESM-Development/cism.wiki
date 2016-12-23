@@ -309,3 +309,28 @@ that old input file as well as for your new CISM grid.
 
       ./map_field -m "/glade/p/work/sacks/cime/tools/mapping/gen_mapping_files/gen_ESMF_mapping_file/map_gland4kmOld_TO_gland4kmNew_aave.161223.nc" -if landcover_old.nc -iv landcover -of landcover_new.nc -ov landcover
 
+#. Round landcover to 0 or 1, and fix dimension names
+
+   .. code:: bash
+
+      ncap2 -s 'landcover_int = int(round(landcover))' landcover_new.nc landcover_new2.nc
+      ncrename -d ni,x1 -d nj,y1 landcover_new2.nc
+      ncks -x -v landcover landcover_new2.nc landcover_new3.nc
+      ncrename -v landcover_int,landcover landcover_new3.nc
+
+#. Append landcover field onto input file
+
+   Change the 'today' variable and file names to point to your actual file in
+   the following:
+
+   .. code:: bash
+
+      export today=161223
+      export path_to_input_file=/glade/p/cesmdata/cseg/inputdata/glc/cism/Greenland/glissade/init
+      export landcover_origfile=greenland_4km_2015_06_03.mcb_trunk_c161025.nc
+      export origfile=greenland_4km_2016_12_19.epsg3413.nc
+      export newfile=greenland_4km_epsg3413_c${today}.nc
+      cp $path_to_input_file/$origfile $path_to_input_file/$newfile
+      ncks -A -v landcover landcover_new3.nc $path_to_input_file/$newfile
+      ncatted -h -a no_data,landcover,c,i,0 -a has_data,landcover,c,i,1 -a Note_${today},landcover,c,c,"Regridded landcover from $landcover_origfile using area-conservative remapping then rounding to 0/1" $path_to_input_file/$newfile
+
