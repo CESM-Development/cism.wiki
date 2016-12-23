@@ -26,16 +26,16 @@ remapping the landcover field onto your new grid.
 
 Sample code for doing this is as follows. You will need to plug in correct
 values for the dimensions and the file names. In this example,
-``SCRIPgrid_gland_4km_c150511.nc`` is the original SCRIP grid file with
-grid_rank = 1, and ``SCRIPgrid_gland_4km_c161223.nc`` is the new SCRIP grid file
-that we're making with grid_rank = 2. {376,701} is the grid dimensionality, as
-{x,y}.
+``SCRIPgrid_greenland_4km_epsg3413_c161219.nc`` is the original SCRIP grid file
+with grid_rank = 1, and ``SCRIPgrid_greenland_4km_epsg3413_c161223.nc`` is the
+new SCRIP grid file that we're making with grid_rank = 2. {393,695} is the grid
+dimensionality, as {x,y}.
 
 .. code:: bash
 
-   export oldfile=SCRIPgrid_gland_4km_c150511.nc
-   export newfile=SCRIPgrid_gland_4km_c161223.nc
-   ncap2 -s 'defdim("grid_rank_new",2); grid_dims_new[$grid_rank_new] = {376,701};' $oldfile $newfile
+   export oldfile=SCRIPgrid_greenland_4km_epsg3413_c161219.nc
+   export newfile=SCRIPgrid_greenland_4km_epsg3413_c161223.nc
+   ncap2 -s 'defdim("grid_rank_new",2); grid_dims_new[$grid_rank_new] = {393,695};' $oldfile $newfile
    ncks -O -x -v grid_dims $newfile $newfile
    ncrename -d grid_rank_new,grid_rank -v grid_dims_new,grid_dims $newfile
 
