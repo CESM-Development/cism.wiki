@@ -334,3 +334,54 @@ that old input file as well as for your new CISM grid.
       ncks -A -v landcover landcover_new3.nc $path_to_input_file/$newfile
       ncatted -h -a no_data,landcover,c,i,0 -a has_data,landcover,c,i,1 -a Note_${today},landcover,c,c,"Regridded landcover from $landcover_origfile using area-conservative remapping then rounding to 0/1" $path_to_input_file/$newfile
 
+#. Submerge non-Greenland land with:
+
+   .. code:: bash
+
+      ncap2 -s 'where(landcover == 0 && topg > -200) topg = -200.;' $path_to_input_file/$newfile tempfile.nc
+      mv tempfile.nc $path_to_input_file/$newfile
+      ncatted -h -a Note_${today},topg,c,c,"submerged all non-Greenland land to -200m with: ncap2 -s 'where(landcover == 0 && topg > -200) topg = -200.;'" $path_to_input_file/$newfile
+
+#. Optional: Confirm the regridding of landcover.
+
+   This step may not need to be done, but if you want to make sure landcover got
+   regridded to the new grid properly, you can do it as follows. This uses
+   python, with the NetCDF4 library. Note that dat_old points to the version of
+   the dataset prior to modifying topg.
+
+   .. code:: python
+
+      dat_old = Dataset('greenland_4km_2016_12_19.epsg3413.nc')
+      dat_new = Dataset('greenland_4km_epsg3413_c161223.nc', 'a')
+      landcover = np.squeeze(dat_new.variables['landcover'][:])
+      topg_orig = np.squeeze(dat_old.variables['topg'][:])
+      category = dat_new.createVariable('category', 'i4', ('y1','x1'))
+      category_vals = np.zeros(landcover.shape)
+      land = np.logical_and(landcover==1, topg_orig>=0)
+      ocean = np.logical_and(landcover==1, topg_orig<0)
+      category_vals[ocean] = 1
+      category_vals[land] = 2
+      category[:] = category_vals
+      category.landcover_is_0 = 0
+      category.landcover_is_1_topg_lt_0 = 1
+      category.landcover_is_1_topg_ge_0 = 2
+      dat_new.close()
+
+   Then, make sure:
+
+   i. landcover = 0 points only occur off the coast of Greenland - not within or
+      near Greenland
+
+      First viewed this with a color scale that spanned 0 - 2 (so different
+      colors for 0, 1 and 2), and viewing where the 0s are relative to the 1s
+      and 2s. Ideally, there should be some 1 (ocean) between the 2 (land) and 0
+      (landcover = 0).
+
+      Also viewed this by setting 0 to blue, 1-2 to white -- making sure blue is
+      only on periphery
+
+   ii. no topg > 0, landcover = 1 points outside of Greenland
+
+      Viewed this by setting 2 to blue, 0-1 to white -- making sure there is no
+      blue on the periphery
+
