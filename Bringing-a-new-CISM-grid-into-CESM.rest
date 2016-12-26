@@ -197,11 +197,11 @@ For Greenland grids, we typically need to submerge land outside of the island of
 Greenland. If we don't do this (allowing for Ellesmere Island, Iceland, etc. to
 appear as land), we'll run into at least two problems:
 
-#. CISM will try to dictate the land cover in those regions. Even if CLM's
+A. CISM will try to dictate the land cover in those regions. Even if CLM's
    surface dataset says there is glacier there, they will be overwritten with
    bare land if CISM doesn't have any ice there.
 
-#. We can potentially get an ice sheet growing there if CLM dictates glacial
+B. We can potentially get an ice sheet growing there if CLM dictates glacial
    inception.
 
 Determining which grid cells are part of Greenland and which are outside
