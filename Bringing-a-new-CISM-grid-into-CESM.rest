@@ -338,9 +338,11 @@ that old input file as well as for your new CISM grid.
 
    .. code:: bash
 
+      export extra_info_on_origfile=" (provided by Joe Kennedy)"
       ncap2 -s 'where(landcover == 0 && topg > -200) topg = -200.;' $path_to_input_file/$newfile tempfile.nc
       mv tempfile.nc $path_to_input_file/$newfile
       ncatted -h -a Note_${today},topg,c,c,"submerged all non-Greenland land to -200m with: ncap2 -s 'where(landcover == 0 && topg > -200) topg = -200.;'" $path_to_input_file/$newfile
+      ncatted -h -a Note_${today},global,c,c,"Same as ${origfile}${extra_info_on_origfile}, except (1) Includes landcover field, regridded from $landcover_origfile using area-conservative remapping then rounding to 0/1; (2) Submerged all non-Greenland land to -200m with: ncap2 -s 'where(landcover == 0 && topg > -200) topg = -200.;'" $path_to_input_file/$newfile
 
 #. Optional: Confirm the regridding of landcover.
 
