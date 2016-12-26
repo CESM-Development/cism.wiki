@@ -382,6 +382,6 @@ that old input file as well as for your new CISM grid.
 
    ii. no topg > 0, landcover = 1 points outside of Greenland
 
-      Viewed this by setting 2 to blue, 0-1 to white -- making sure there is no
-      blue on the periphery
+       Viewed this by setting 2 to blue, 0-1 to white -- making sure there is no
+       blue on the periphery
 
