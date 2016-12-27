@@ -39,9 +39,9 @@ dimensionality, as {x,y}.
    ncks -O -x -v grid_dims $newfile $newfile
    ncrename -d grid_rank_new,grid_rank -v grid_dims_new,grid_dims $newfile
 
-============================================
-Generating mapping files for a new CISM grid
-============================================
+========================================================
+Generating lnd <-> glc mapping files for a new CISM grid
+========================================================
 
 #. Build the check_maps tool
 
@@ -188,6 +188,115 @@ Generating mapping files for a new CISM grid
    check_maps are set such that errors can be expected when checking mappings
    between regional grids and relatively coarse-resolution global grids.
 
+#. Put mapping files in correct directories in the inputdata space
+
+   The mapping files should go in ``$CESMDATAROOT/inputdata/cpl/gridmaps/RES``
+   where ``RES`` is the *from* resolution. e.g.,
+   ``map_fv0.9x1.25_TO_gland4km_aave.161223.nc`` goes in
+   ``$CESMDATAROOT/inputdata/cpl/gridmaps/fv0.9x1.25``, whereas
+   ``map_gland4km_TO_fv0.9x1.25_aave.161223.nc`` goes in
+   ``$CESMDATAROOT/inputdata/cpl/gridmaps/gland4km``. You can accomplish this
+   with the following code in bash:
+
+   .. code:: bash
+
+      for fl in map_*.nc; do
+          IFS='_' read -ra fname_split <<< "$fl"
+          from_res=${fname_split[1]}
+          mv -v $fl $CESMDATAROOT/inputdata/cpl/gridmaps/${from_res}/
+      done
+
+===================================
+Generating glc -> ocn mapping files
+===================================
+
+#. Build the runoff_map tool in
+   ``cime/tools/mapping/gen_mapping_files/runoff_to_ocn`` by following the
+   directions there
+
+#. Create a namelist file like the following, but changing the details to match
+   your new grid::
+
+     &input_nml
+        gridtype     = 'scrip'
+        file_roff    = '/glade/p/cesmdata/cseg/inputdata/glc/cism/griddata/SCRIPgrid_greenland_4km_epsg3413_c161223.nc'
+        file_ocn     = '/glade/p/cesm/cseg/mapping/grids/gx3v7_120309.nc'
+        file_nn      = 'map_gland4km_epsg3413_to_gx3v7_nn.nc '
+        file_smooth  = 'map_gland4km_epsg3413_to_gx3v7_sm.nc '
+        file_new     = 'map_gland4km_to_gx3v7_nnsm_e1000r300_161227.nc'
+        title        = 'runoff map: gland4km -> gx3v7, nearest neighbor and smoothed '
+        eFold        = 1000000.0
+        rMax         =  300000.0
+        step1 = .true.
+        step2 = .true.
+        step3 = .true.
+       /
+
+   Name this file ``runoff_map.nml`` (it is important to use exactly this name)
+
+#. Run
+
+   .. code:: bash
+
+      ./runoff_map
+
+   Note that it may be necessary to have the same environment that you used for
+   building (e.g., via sourcing src/.env_mach_specific.sh before running this
+   executable).
+
+#. Repeat the above process with the gx1 grid, changing the input namelist
+   appropriately.
+
+#. Put mapping files in correct directories in the inputdata space
+
+   The mapping files should go in ``$CESMDATAROOT/inputdata/cpl/gridmaps/RES``
+   where ``RES`` is your new CISM resolution.
+
+=====================================================
+Adding new grid and mapping files in config_grids.xml
+=====================================================
+
+In order for your new grid and mapping files to be recognized by the CESM
+scripts, you need to add entries in config_grids.xml
+(``cime/cime_config/cesm/config_grids.xml``).
+
+#. Add new grid definition
+
+   NEED TO FILL THIS IN....
+
+#. Point to new mapping files: lnd <-> glc
+
+   You'll need to add a section like this for each land grid, in the section
+   "lnd to glc and glc to lnd mapping":
+
+   .. code:: xml
+
+      <gridmap lnd_grid="0.9x1.25" glc_grid="gland4" >
+        <map name="LND2GLC_FMAPNAME">cpl/gridmaps/fv0.9x1.25/map_fv0.9x1.25_TO_gland4km_aave.161223.nc</map>
+        <map name="LND2GLC_SMAPNAME">cpl/gridmaps/fv0.9x1.25/map_fv0.9x1.25_TO_gland4km_blin.161223.nc</map>
+        <map name="GLC2LND_FMAPNAME">cpl/gridmaps/gland4km/map_gland4km_TO_fv0.9x1.25_aave.161223.nc</map>
+        <map name="GLC2LND_SMAPNAME">cpl/gridmaps/gland4km/map_gland4km_TO_fv0.9x1.25_aave.161223.nc</map>
+      </gridmap>
+
+#. Point to new mapping files: glc -> ocn
+
+   In the section "GRIDS: glc to ocn mapping", add a section like this:
+
+   .. code:: xml
+
+      <gridmap ocn_grid="gx1v6" glc_grid="gland4" >
+        <map name="GLC2OCN_RMAPNAME">cpl/gridmaps/gland4km/map_gland4km_to_gx1v6_nnsm_e1000r300_150512.nc</map>
+      </gridmap>
+      <gridmap ocn_grid="gx3v7" glc_grid="gland4" >
+        <map name="GLC2OCN_RMAPNAME">cpl/gridmaps/gland4km/map_gland4km_to_gx3v7_nnsm_e1000r300_150514.nc</map>
+      </gridmap>
+      
+
+=====================================
+Add new entries in CISM's xml file(s)
+=====================================
+
+NEED TO FILL THIS IN WITH INSTRUCTIONS
 
 =========================================================
 For Greenland grids: Submerging land outside of Greenland
