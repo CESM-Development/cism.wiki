@@ -232,13 +232,13 @@ Generating glc -> ocn mapping files
         step3 = .true.
        /
 
-   Name this file ``runoff_map.nml`` (it is important to use exactly this name)
+   Name this file ``runoff_map.nml``
 
 #. Run
 
    .. code:: bash
 
-      ./runoff_map
+      ./runoff_map < runoff_map.nml
 
    Note that it may be necessary to have the same environment that you used for
    building (e.g., via sourcing src/.env_mach_specific.sh before running this
