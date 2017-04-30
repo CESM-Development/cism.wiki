@@ -14,31 +14,6 @@ The following instructions assume:
 
 #. You are working on yellowstone
 
-===============================
- Massaging the SCRIP grid file
-===============================
-
-If the SCRIP grid files have grid_rank = 1, you will need to modify these files
-so they have the appropriate grid_rank = 2 (assuming that your input file is
-truly defined by a 2-d grid rather than an unstructured 1-d grid). This doesn't
-appear to matter for the lnd <-> glc mapping files, but is important for
-remapping the landcover field onto your new grid.
-
-Sample code for doing this is as follows. You will need to plug in correct
-values for the dimensions and the file names. In this example,
-``SCRIPgrid_greenland_4km_epsg3413_c161219.nc`` is the original SCRIP grid file
-with grid_rank = 1, and ``SCRIPgrid_greenland_4km_epsg3413_c161223.nc`` is the
-new SCRIP grid file that we're making with grid_rank = 2. {393,695} is the grid
-dimensionality, as {x,y}.
-
-.. code:: bash
-
-   export oldfile=SCRIPgrid_greenland_4km_epsg3413_c161219.nc
-   export newfile=SCRIPgrid_greenland_4km_epsg3413_c161223.nc
-   ncap2 -s 'defdim("grid_rank_new",2); grid_dims_new[$grid_rank_new] = {393,695};' $oldfile $newfile
-   ncks -O -x -v grid_dims $newfile $newfile
-   ncrename -d grid_rank_new,grid_rank -v grid_dims_new,grid_dims $newfile
-
 ========================================================
 Generating lnd <-> glc mapping files for a new CISM grid
 ========================================================
@@ -319,6 +294,56 @@ A. CISM will try to dictate the land cover in those regions. Even if CLM's
 B. We can potentially get an ice sheet growing there if CLM dictates glacial
    inception.
 
+New method, using the 'mask' field
+==================================
+
+Joe's new files have a 'mask' field on them that can be used for this
+purpose. Joe's documentation of this field is:
+
+    * 4 -- floating ice
+    * 3 -- grounded ice
+    * 2 -- bare land
+    * 1 -- ocean
+    * 0 -- missing topg data
+    * -1 -- shallow paleo ocean
+    * -2 -- bare paleo land
+    * -3 -- shallow ocean or land outside the paleo domain
+
+    So, for the standard CISM input dataset, every point where mask < 0 should be
+    sunk to -200 m a.s.l. For the paleo grid however, mask < -2 should be sunk and
+    mask == -2 would become bare land (2) and mask == -1 would become ocean.
+
+However, I also want to submerge the points with mask == 0, because I don't
+trust the handling of missing values.
+
+I used the following procedure:
+
+#. Submerge points with something like this (note: it's important to have 'mask'
+   in quotes; otherwise ncap2 thinks mask has a special meaning):
+
+   .. code:: bash
+
+      ncap2 -s "where(('mask' == 0) || ('mask' < 0 && topg > -200)) topg = -200.;" greenland_4km_2017_02_23.epsg3413.nc greenland_4km_epsg3413_c170429.nc
+
+#. Confirm that there are now no missing values for topg, e.g., by loading it
+   into python
+
+#. Remove the missing_value attribute from topg and add some metadata with
+   something like this:
+
+   .. code:: bash
+
+      ncatted -a missing_value,topg,d,, greenland_4km_epsg3413_c170429.nc
+      ncatted -h -a Note_170429,topg,c,c,"submerged all non-Greenland land to -200m with: ncap2 -s \"where(('mask' == 0) || ('mask' < 0 && topg > -200)) topg = -200.;\"; then removed now-unnecessary missing_value attribute" greenland_4km_epsg3413_c170429.nc
+      ncatted -h -a Note_170429,global,c,c,"Same as greenland_4km_2017_02_23.epsg3413.nc (provided by Joe Kennedy), except submerged all non-Greenland land to -200m with: ncap2 -s \"where(('mask' == 0) || ('mask' < 0 && topg > -200)) topg = -200.;\"; then removed now-unnecessary missing_value attribute of topg" greenland_4km_epsg3413_c170429.nc
+
+
+Old method, using the 'landcover' field
+=======================================
+
+**Note: The method documented below is what I used before we had a 'mask' field
+on the input files.**
+
 Determining which grid cells are part of Greenland and which are outside
 Greenland is tricky. The easiest thing to do is to take an existing mask, which
 we have generated for some other grid, and regrid that to your new
@@ -501,4 +526,3 @@ that old input file as well as for your new CISM grid.
 
        Viewed this by setting 2 to blue, 0-1 to white -- making sure there is no
        blue on the periphery
-
