@@ -209,6 +209,9 @@ Generating glc -> ocn mapping files
 
    Name this file ``runoff_map.nml``
 
+   (Note 5-1-17: Mike Levy says that, for our applications, we should *not* use
+   a separate ocean file that only has the coastal points in the mask.)
+
 #. Run
 
    .. code:: bash
