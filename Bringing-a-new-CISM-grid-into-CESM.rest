@@ -243,7 +243,14 @@ scripts, you need to add entries in config_grids.xml
 
 #. Add new grid definition
 
-   NEED TO FILL THIS IN....
+   You'll need to add a section like this:
+
+   .. code:: xml
+
+      <domain name="gland4">
+        <nx>376</nx> <ny>701</ny>
+        <desc>4-km Greenland grid, for use with the glissade dycore</desc>
+      </domain>
 
 #. Point to new mapping files: lnd <-> glc
 
