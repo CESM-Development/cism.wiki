@@ -234,20 +234,20 @@ Generating glc -> ocn mapping files
 #. Repeat the above process with the gx1v6 grid, changing the input
    namelist appropriately.
 
-   * For rMax, use 300000.0
+   * For ``rMax``, use ``300000.0``
 
-   * As of 2017-10-24, for file_ocn_coastal_mask, use gx1v6_coast_170503.nc
+   * As of 2017-10-24, for ``file_ocn_coastal_mask``, use ``gx1v6_coast_170503.nc``
 
-   * As of 2017-10-24, for --region_mask, use /glade/p/cesmdata/cseg/inputdata/ocn/pop/gx1v6/grid/region_mask_20090205.ieeei4
+   * As of 2017-10-24, for ``--region_mask``, use ``/glade/p/cesmdata/cseg/inputdata/ocn/pop/gx1v6/grid/region_mask_20090205.ieeei4``
 
 #. Repeat the above process with the gx1v7 grid, changing the input
    namelist appropriately.
 
-   * For rMax, use 300000.0
+   * For ``rMax``, use ``300000.0``
 
-   * As of 2017-10-24, for file_ocn_coastal_mask, use gx1v7_coast_170322.nc
+   * As of 2017-10-24, for ``file_ocn_coastal_mask``, use ``gx1v7_coast_170322.nc``
 
-   * As of 2017-10-24, for --region_mask, use /glade/p/cesmdata/cseg/inputdata/ocn/pop/gx1v7/grid/region_mask_20151008.ieeei4
+   * As of 2017-10-24, for ``--region_mask``, use ``/glade/p/cesmdata/cseg/inputdata/ocn/pop/gx1v7/grid/region_mask_20151008.ieeei4``
 
 #. Put mapping files in correct directories in the inputdata space
 
@@ -256,9 +256,9 @@ Generating glc -> ocn mapping files
 
    There are two final mapping files that need to be kept:
 
-   * map_gland4km_to_gx3v7_nnsm_e1000r500_171024.nc
+   * ``map_gland4km_to_gx3v7_nnsm_e1000r500_171024.nc``
 
-   * map_gland4km_to_gx3v7_nn_open_ocean_nnsm_e1000r500_marginal_sea_171024.nc
+   * ``map_gland4km_to_gx3v7_nn_open_ocean_nnsm_e1000r500_marginal_sea_171024.nc``
 
 =====================================================
 Adding new grid and mapping files in config_grids.xml
