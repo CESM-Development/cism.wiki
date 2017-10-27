@@ -185,6 +185,8 @@ Generating lnd <-> glc mapping files for a new CISM grid
 Generating glc -> ocn mapping files
 ===================================
 
+See also https://github.com/NCAR/cism_misc-runoff_mapping_inputs
+
 #. Build the runoff_map tool in
    ``cime/tools/mapping/gen_mapping_files/runoff_to_ocn`` by following the
    directions there
