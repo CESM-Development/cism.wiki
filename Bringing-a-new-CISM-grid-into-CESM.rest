@@ -227,7 +227,7 @@ See also https://github.com/NCAR/cism_misc-runoff_mapping_inputs
 
    .. code:: bash
 
-      ./run_merge_mapping_files \
+      ./run_merge_mapping_files.sh \
       --map_in_oo map_gland4km_epsg3413_to_gx3v7_nn.nc \
       --map_in_ms map_gland4km_to_gx3v7_nnsm_e1000r500_171024.nc \
       --region_mask /glade/p/cesmdata/cseg/inputdata/ocn/pop/gx3v7/grid/region_mask_20090831.ieeei4 \
@@ -256,11 +256,9 @@ See also https://github.com/NCAR/cism_misc-runoff_mapping_inputs
    The mapping files should go in ``$CESMDATAROOT/inputdata/cpl/gridmaps/RES``
    where ``RES`` is your new CISM resolution.
 
-   There are two final mapping files that need to be kept:
-
-   * ``map_gland4km_to_gx3v7_nnsm_e1000r500_171024.nc``
-
-   * ``map_gland4km_to_gx3v7_nn_open_ocean_nnsm_e1000r500_marginal_sea_171024.nc``
+   There are two final mapping files that need to be kept for each
+   glc-ocn grid combination: The two files with the date stamp at the
+   end.
 
 =====================================================
 Adding new grid and mapping files in config_grids.xml
