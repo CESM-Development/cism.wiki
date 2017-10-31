@@ -21,14 +21,8 @@ Generating lnd <-> glc mapping files for a new CISM grid
 #. Build the check_maps tool
 
    This isn't entirely necessary, but allows the maps you generate to be checked
-   by this tool. This can be built with:
-
-   .. code:: bash
-
-     cd cime/tools/mapping/check_maps/src
-     module load esmf
-     module load esmf-6.3.0r-ncdfio-uni-O
-     gmake
+   by this tool. To build this, follow the instructions in
+   ``cime/tools/mapping/check_maps/README``.
 
 #. Modify the following script that will create the necessary mapping
    files. Make sure to fill in the correct values for -fglc and -nglc where it
@@ -250,6 +244,34 @@ See also https://github.com/NCAR/cism_misc-runoff_mapping_inputs
    * As of 2017-10-24, for ``file_ocn_coastal_mask``, use ``gx1v7_coast_170322.nc``
 
    * As of 2017-10-24, for ``--region_mask``, use ``/glade/p/cesmdata/cseg/inputdata/ocn/pop/gx1v7/grid/region_mask_20151008.ieeei4``
+
+#. Run the check_maps tool on each of the resulting final mapping files
+   (the files with the date stamp at the end)
+
+   * To build and run this, follow the instructions in
+     ``cime/tools/mapping/check_maps/README``
+
+   * Examine the output from this tool to make sure there are no major
+     mapping errors
+
+     * For these runoff mapping files, messages about "L1 error" and "L2
+       error" can be ignored.
+
+     * I have seen small conservation errors when mapping to the gx3v7
+       ocean grid (8e-5 for the 20km and 5km Greenland grid, and 0.3 for
+       the 4km Greenland grid)
+
+     * Until https://github.com/ESMCI/cime/issues/2014 is resolved, you
+       need to add dimensions to the merged files with something like
+       ``ncap2 -s
+       'defdim("ni_a",416);defdim("nj_a",704);defdim("ni_b",320);defdim("nj_b",384)'
+       YOUR_MAP_NAME.nc`` (where you can find the correct dimensions on
+       the non-merged (i.e., nnsm) mapping files).
+
+   * If you'd like, you can also visually examine the mapped
+     fields. Open the file named ``test_YOUR_MAP_NAME.nc``; a useful
+     field to view is ``dst02``, which is the result of mapping a
+     uniform field (with value 2) from the glc grid to the ocn grid.
 
 #. Put mapping files in correct directories in the inputdata space
 
