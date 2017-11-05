@@ -258,8 +258,7 @@ See also https://github.com/NCAR/cism_misc-runoff_mapping_inputs
        error" can be ignored.
 
      * I have seen small conservation errors when mapping to the gx3v7
-       ocean grid (8e-5 for the 20km and 5km Greenland grid, and 0.3 for
-       the 4km Greenland grid)
+       ocean grid (roughly 8e-5)
 
      * Until https://github.com/ESMCI/cime/issues/2014 is resolved, you
        need to add dimensions to the merged files with something like
