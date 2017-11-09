@@ -257,8 +257,9 @@ See also https://github.com/NCAR/cism_misc-runoff_mapping_inputs
      * For these runoff mapping files, messages about "L1 error" and "L2
        error" can be ignored.
 
-     * I have seen small conservation errors when mapping to the gx3v7
-       ocean grid (roughly 8e-5)
+     * Until https://github.com/ESMCI/cime/issues/2041, you should
+       expect small conservation errors when mapping to the gx3v7 ocean
+       grid (roughly 8e-5)
 
      * Until https://github.com/ESMCI/cime/issues/2014 is resolved, you
        need to add dimensions to the merged files with something like
